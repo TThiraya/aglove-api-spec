@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>POST /ChallengeBackEnd/grid/reward-grant/list</title>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/tabler-icons/3.35.0/tabler-icons.min.css">
+<style>
+  :root {
+    --color-background-primary: #ffffff;
+    --color-background-secondary: #f4f3ef;
+    --color-background-tertiary: #ebe9e1;
+    --color-text-primary: #0f172a;
+    --color-text-secondary: #5f5e5a;
+    --color-text-tertiary: #888780;
+    --color-text-success: #0f6e56;
+    --color-border-tertiary: rgba(15,23,42,.15);
+    --color-border-secondary: rgba(15,23,42,.3);
+    --font-sans: -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    --font-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    --border-radius-md: 8px;
+    --border-radius-lg: 12px;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --color-background-primary: #1c1c1a;
+      --color-background-secondary: #2c2c2a;
+      --color-background-tertiary: #383836;
+      --color-text-primary: #f1efe8;
+      --color-text-secondary: #b4b2a9;
+      --color-text-tertiary: #888780;
+      --color-text-success: #5dcaa5;
+      --color-border-tertiary: rgba(255,255,255,.15);
+      --color-border-secondary: rgba(255,255,255,.3);
+    }
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; padding: 24px; font-family: var(--font-sans);
+    background: var(--color-background-primary); color: var(--color-text-primary);
+    font-size: 14px; line-height: 1.6;
+  }
+  h1 { font-size: 20px; font-weight: 500; margin: 0 0 4px; }
+  .endpoint { font-family: var(--font-mono); font-size: 14px; color: var(--color-text-secondary); margin: 0 0 16px; }
+  .method { display: inline-block; font-size: 12px; font-weight: 500; padding: 2px 8px; border-radius: var(--border-radius-md); background: #E6F1FB; color: #0C447C; font-family: var(--font-mono); margin-right: 8px; }
+  .hints { background: var(--color-background-secondary); border-radius: var(--border-radius-md); padding: 12px 16px; margin-bottom: 20px; font-size: 13px; }
+  .hints p { margin: 0 0 6px; font-weight: 500; }
+  .hints ul { margin: 0; padding-left: 20px; }
+  .hints li { margin-bottom: 4px; color: var(--color-text-secondary); }
+  .hist-tbl { border-collapse: collapse; font-size: 12px; margin-top: 4px; }
+  .hist-tbl th, .hist-tbl td { padding: 4px 10px; text-align: left; border: 0.5px solid var(--color-border-tertiary); }
+  .hist-tbl th { font-weight: 500; color: var(--color-text-secondary); }
+  .hist-tbl td { color: var(--color-text-secondary); }
+  .toolbar { display: flex; align-items: center; gap: 8px; margin-bottom: 16px; }
+  .tab { cursor: pointer; padding: 6px 14px; border-radius: var(--border-radius-md); border: 0.5px solid var(--color-border-tertiary); font-size: 13px; font-weight: 500; }
+  .tab.active { background: var(--color-background-secondary); border-color: var(--color-border-secondary); }
+  input[type=text] {
+    padding: 6px 10px 6px 30px; border-radius: var(--border-radius-md); border: 0.5px solid var(--color-border-tertiary);
+    background: var(--color-background-primary); color: var(--color-text-primary); font-size: 13px; width: 220px;
+  }
+  .search-wrap { position: relative; }
+  .search-wrap i { position: absolute; left: 10px; top: 50%; transform: translateY(-50%); font-size: 14px; color: var(--color-text-tertiary); }
+
+  .sw { padding: 1.5rem 0; font-family: var(--font-sans); }
+  .sw-label { font-size: 11px; font-weight: 500; color: var(--color-text-secondary); text-transform: uppercase; letter-spacing: .06em; margin: 0 0 12px; }
+  .tbl { width: 100%; border-collapse: collapse; border-radius: var(--border-radius-lg); overflow: hidden; border: 0.5px solid var(--color-border-tertiary); }
+  .tbl thead th { font-size: 11px; font-weight: 500; color: var(--color-text-secondary); text-transform: uppercase; letter-spacing: .06em; padding: 8px 14px; background: var(--color-background-secondary); border-bottom: 0.5px solid var(--color-border-secondary); text-align: left; }
+  .tbl tbody tr { border-bottom: 0.5px solid var(--color-border-tertiary); }
+  .tbl tbody tr:last-child { border-bottom: none; }
+  .tbl tbody tr:hover { background: var(--color-background-secondary); }
+  .tbl td { padding: 9px 14px; font-size: 13px; vertical-align: middle; }
+  .td-name { font-family: var(--font-mono); font-size: 12px; font-weight: 500; color: var(--color-text-primary); white-space: nowrap; }
+  .td-name.indent { padding-left: 28px; }
+  .copy-icon { cursor: pointer; font-size: 14px; color: var(--color-text-tertiary); margin-left: 6px; vertical-align: -2px; }
+  .type-badge { display: inline-block; font-size: 11px; font-weight: 500; padding: 2px 8px; border-radius: var(--border-radius-md); border: 0.5px solid var(--color-border-tertiary); color: var(--color-text-secondary); font-family: var(--font-mono); }
+  .td-desc { color: var(--color-text-primary); font-size: 13px; }
+  .td-desc small { display: block; font-size: 11px; color: var(--color-text-secondary); margin-top: 2px; }
+  .td-om { text-align: center; white-space: nowrap; }
+  .badge { font-size: 11px; font-weight: 500; padding: 2px 8px; border-radius: 99px; }
+  .bm { background: #E6F1FB; color: #0C447C; }
+  .bo { background: #F1EFE8; color: #444441; }
+  .bn { background: #FCE8D6; color: #9A4B0C; margin-left: 6px; }
+  .sec-row td { font-size: 11px; font-weight: 500; color: var(--color-text-secondary); text-transform: uppercase; letter-spacing: .04em; background: var(--color-background-secondary); padding: 6px 14px; border-bottom: 0.5px solid var(--color-border-secondary); }
+  @media (prefers-color-scheme: dark) { .bm { background: #0C447C; color: #B5D4F4; } .bo { background: #444441; color: #D3D1C7; } .bn { background: #5C3317; color: #FFD9B3; } }
+  .json-details { margin-bottom: 16px; }
+  .json-details summary { cursor: pointer; font-size: 13px; font-weight: 500; padding: 8px 14px; border-radius: var(--border-radius-md); border: 0.5px solid var(--color-border-tertiary); background: var(--color-background-secondary); }
+  .json-details pre { margin: 8px 0 0; padding: 12px 14px; border-radius: var(--border-radius-md); border: 0.5px solid var(--color-border-tertiary); background: var(--color-background-secondary); font-family: var(--font-mono); font-size: 12px; overflow-x: auto; }
+</style>
+</head>
+<body>
+  <h1>POST /ChallengeBackEnd/grid/reward-grant/list</h1>
+  <p class="endpoint"><span class="method">POST</span>/ChallengeBackEnd/grid/reward-grant/list</p>
+  <div class="hints">
+    <p>ข้อควรรู้</p>
+    <ul><li>ดึงรายการรางวัลที่ตัวแทน claim (Reward Grant) สำหรับหน้า Redeem ของ ag-office — เป็น DataTables server-side grid (paging/order/Filter)</li><li>FE ส่งผ่านพารามิเตอร์ URL=/ChallengeBackEnd/grid/reward-grant/list ของ grid proxy; ต้องใช้ token ที่ไม่ผูกกับ agent (เช่น admin) ไม่เช่นนั้นได้ CC03788 Access denied</li><li>Filter ชนิด BOOLEAN ต้องส่ง value เป็น "1" หรือ "0" เท่านั้น — ถ้าส่ง "true" BE จะตีเป็นชื่อคอลัมน์และ error CC50999 Invalid column name 'true'</li><li>ไม่มีคอลัมน์ IsWorking ใน grid นี้ (ส่ง Filter IsWorking จะได้ 400 CC50999 Invalid column name 'isworking') — งานรออนุมัติให้ใช้ IsClaim="1" + IsApprove="0" + IsReject="0" (ดู AGNEW-Office#66)</li><li>Filter อื่นที่ใช้ได้ (ยืนยันแล้ว): ChallengeCode (LIKE), ClaimDate (DATE_GTE / DATE_LTE รูปแบบ YYYY-MM-DD)</li><li>ตัวอย่าง response ทดสอบบน DEV และปิดบังข้อมูลตัวแทน (ชื่อ, รหัสตัวแทน, UserID) แล้ว</li></ul>
+    <p style="margin-top:10px">ประวัติการสร้าง/อัปเดต Spec</p><table class="hist-tbl"><tr><th>ครั้งที่</th><th>วันที่</th><th>รายละเอียด</th></tr><tr><td>1</td><td>03/12/2026</td><td>Create</td></tr></table>
+  </div>
+  <div class="toolbar">
+    <div class="tab active" data-tab="request" onclick="setTab('request')">Request</div>
+    <div class="tab" data-tab="response" onclick="setTab('response')">Response</div>
+    <div style="flex:1"></div>
+    <div class="search-wrap">
+      <i class="ti ti-search"></i>
+      <input type="text" id="search" placeholder="Filter parameter..." oninput="render()">
+    </div>
+  </div>
+  <div id="content"></div>
+
+  <div style="display:flex;gap:16px;margin-top:12px;font-size:12px;color:var(--color-text-secondary);align-items:center">
+    <span style="display:flex;align-items:center;gap:6px"><span class="badge bm">M</span>Mandatory</span>
+    <span style="display:flex;align-items:center;gap:6px"><span class="badge bo">O</span>Optional</span>
+    <span style="display:flex;align-items:center;gap:6px"><span class="badge bn">New</span>Field ที่เพิ่มใหม่จากเวอร์ชันก่อนหน้า</span>
+  </div>
+
+<script>
+const SCHEMA = {"request": [{"group": "Request Body", "fields": [{"name": "draw", "type": "int", "om": "M", "desc": "ลำดับ request ของ DataTables (echo กลับใน response)", "remark": "", "new": false}, {"name": "columns", "type": "Array", "om": "M", "desc": "รายการคอลัมน์ของตาราง (DataTables)", "remark": "", "new": false}, {"name": "order", "type": "Array", "om": "M", "desc": "เงื่อนไขการเรียงลำดับของตาราง", "remark": "", "new": false}, {"name": "start", "type": "int", "om": "M", "desc": "แถวเริ่มต้น (offset)", "remark": "", "new": false}, {"name": "length", "type": "int", "om": "M", "desc": "จำนวนแถวต่อหน้า", "remark": "", "new": false}, {"name": "search", "type": "Object", "om": "M", "desc": "เงื่อนไขค้นหาข้อความของตาราง (DataTables)", "remark": "", "new": false}, {"name": "Filter", "type": "Array", "om": "M", "desc": "รายการเงื่อนไขกรอง (field / type / value)", "remark": "", "new": false}]}, {"group": "columns[]", "fields": [{"name": "data", "type": "string", "om": "M", "desc": "data", "remark": "", "new": false}, {"name": "name", "type": "string", "om": "O", "desc": "name", "remark": "", "new": false}, {"name": "searchable", "type": "boolean", "om": "M", "desc": "คอลัมน์นี้ค้นหาได้หรือไม่", "remark": "true/false", "new": false}, {"name": "orderable", "type": "boolean", "om": "M", "desc": "คอลัมน์นี้เรียงลำดับได้หรือไม่", "remark": "true/false", "new": false}, {"name": "search", "type": "Object", "om": "M", "desc": "เงื่อนไขค้นหาข้อความของตาราง (DataTables)", "remark": "", "new": false}]}, {"group": "search", "fields": [{"name": "value", "type": "string", "om": "O", "desc": "ค่าที่ใช้กรอง (BOOLEAN ใช้ \"1\"/\"0\", วันที่ใช้ YYYY-MM-DD)", "remark": "", "new": false}, {"name": "regex", "type": "boolean", "om": "M", "desc": "ค้นหาด้วย regular expression หรือไม่", "remark": "true/false", "new": false}]}, {"group": "order[]", "fields": [{"name": "column", "type": "int", "om": "M", "desc": "ลำดับ index ของคอลัมน์ที่ใช้เรียงลำดับ", "remark": "", "new": false}, {"name": "dir", "type": "string", "om": "M", "desc": "ทิศทางการเรียงลำดับ (asc/desc)", "remark": "", "new": false}]}, {"group": "search", "fields": [{"name": "value", "type": "string", "om": "O", "desc": "ค่าที่ใช้กรอง (BOOLEAN ใช้ \"1\"/\"0\", วันที่ใช้ YYYY-MM-DD)", "remark": "", "new": false}, {"name": "regex", "type": "boolean", "om": "M", "desc": "ค้นหาด้วย regular expression หรือไม่", "remark": "true/false", "new": false}]}, {"group": "Filter[]", "fields": [{"name": "field", "type": "string", "om": "M", "desc": "ชื่อคอลัมน์ที่ต้องการกรอง เช่น IsClaim, IsApprove, IsReject, ChallengeCode, ClaimDate", "remark": "", "new": false}, {"name": "type", "type": "string", "om": "M", "desc": "ชนิดตัวกรอง เช่น BOOLEAN, LIKE, DATE_GTE, DATE_LTE", "remark": "", "new": false}, {"name": "value", "type": "string", "om": "M", "desc": "ค่าที่ใช้กรอง (BOOLEAN ใช้ \"1\"/\"0\", วันที่ใช้ YYYY-MM-DD)", "remark": "", "new": false}]}], "response": [{"group": "Response Body", "fields": [{"name": "status", "type": "int", "om": "M", "desc": "HTTP-like status ของ grid (200 = สำเร็จ)", "remark": "", "new": false}, {"name": "draw", "type": "int", "om": "M", "desc": "ลำดับ request ของ DataTables (echo กลับใน response)", "remark": "", "new": false}, {"name": "recordsTotal", "type": "int", "om": "M", "desc": "จำนวนแถวทั้งหมดที่ตรงเงื่อนไข", "remark": "", "new": false}, {"name": "recordsFiltered", "type": "int", "om": "M", "desc": "จำนวนแถวหลังกรอง", "remark": "", "new": false}, {"name": "data", "type": "Array", "om": "M", "desc": "data", "remark": "", "new": false}]}, {"group": "data[]", "fields": [{"name": "Ind", "type": "int", "om": "M", "desc": "ลำดับแถวในผลลัพธ์ (Index)", "remark": "", "new": false}, {"name": "ID", "type": "GUID", "om": "M", "desc": "รหัสอ้างอิง (GUID)", "remark": "GUID", "new": false}, {"name": "Name", "type": "string", "om": "M", "desc": "ชื่อรางวัล", "remark": "", "new": false}, {"name": "NameEn", "type": "string", "om": "O", "desc": "ชื่อ (ภาษาอังกฤษ)", "remark": "", "new": false}, {"name": "Details", "type": "string", "om": "O", "desc": "Details", "remark": "", "new": false}, {"name": "ImageUrl", "type": "string", "om": "O", "desc": "ImageUrl", "remark": "", "new": false}, {"name": "LimitAmount", "type": "number", "om": "M", "desc": "จำนวนจำกัดของรางวัล (0 = ไม่จำกัด)", "remark": "", "new": false}, {"name": "Unit", "type": "string", "om": "M", "desc": "หน่วยของรางวัล", "remark": "", "new": false}, {"name": "ChallengeID", "type": "GUID", "om": "M", "desc": "รหัส Challenge (GUID)", "remark": "GUID", "new": false}, {"name": "ChallengeName", "type": "string", "om": "M", "desc": "ชื่อแคมเปญ", "remark": "", "new": false}, {"name": "ChallengeNameEn", "type": "string", "om": "O", "desc": "ChallengeNameEn", "remark": "", "new": false}, {"name": "ChallengeCode", "type": "string", "om": "M", "desc": "รหัสแคมเปญ", "remark": "", "new": false}, {"name": "ChallengeSeason", "type": "string", "om": "O", "desc": "ChallengeSeason", "remark": "", "new": false}, {"name": "ChallengeStartDate", "type": "string", "om": "M", "desc": "ChallengeStartDate", "remark": "", "new": false}, {"name": "ChallengeEndDate", "type": "string", "om": "M", "desc": "ChallengeEndDate", "remark": "", "new": false}, {"name": "QuestID", "type": "GUID", "om": "M", "desc": "QuestID", "remark": "GUID", "new": false}, {"name": "QuestName", "type": "string", "om": "M", "desc": "ชื่อภารกิจ (Quest)", "remark": "", "new": false}, {"name": "QuestNameEn", "type": "string", "om": "O", "desc": "QuestNameEn", "remark": "", "new": false}, {"name": "QuestGroupType", "type": "string", "om": "O", "desc": "QuestGroupType", "remark": "", "new": false}, {"name": "QuestType", "type": "string", "om": "M", "desc": "QuestType", "remark": "", "new": false}, {"name": "QuestDurationDay", "type": "int", "om": "M", "desc": "QuestDurationDay", "remark": "", "new": false}, {"name": "QuestMinValue", "type": "number", "om": "M", "desc": "QuestMinValue", "remark": "", "new": false}, {"name": "QuestMaxValue", "type": "number", "om": "M", "desc": "QuestMaxValue", "remark": "", "new": false}, {"name": "QuestUnit", "type": "string", "om": "M", "desc": "QuestUnit", "remark": "", "new": false}, {"name": "QuestSequence", "type": "int", "om": "M", "desc": "QuestSequence", "remark": "", "new": false}, {"name": "QuestIsRealtime", "type": "int", "om": "M", "desc": "QuestIsRealtime", "remark": "", "new": false}, {"name": "QuestIsActive", "type": "int", "om": "M", "desc": "QuestIsActive", "remark": "", "new": false}, {"name": "QuestStartDate", "type": "string", "om": "O", "desc": "QuestStartDate", "remark": "", "new": false}, {"name": "QuestEndDate", "type": "string", "om": "O", "desc": "QuestEndDate", "remark": "", "new": false}, {"name": "IsClaim", "type": "boolean", "om": "M", "desc": "claim รางวัลแล้วหรือไม่", "remark": "true/false", "new": false}, {"name": "IsGrant", "type": "boolean", "om": "M", "desc": "ได้รับสิทธิ์รางวัลแล้วหรือไม่", "remark": "true/false", "new": false}, {"name": "IsReject", "type": "boolean", "om": "M", "desc": "ไม่อนุมัติ (reject) หรือไม่", "remark": "true/false", "new": false}, {"name": "IsDelivery", "type": "boolean", "om": "M", "desc": "รางวัลที่ต้องจัดส่งหรือไม่", "remark": "true/false", "new": false}, {"name": "IsApprove", "type": "boolean", "om": "M", "desc": "อนุมัติแล้วหรือไม่", "remark": "true/false", "new": false}, {"name": "RewardMappingID", "type": "GUID", "om": "M", "desc": "RewardMappingID", "remark": "GUID", "new": false}, {"name": "Amount", "type": "number", "om": "M", "desc": "จำนวนรางวัลที่ได้รับสิทธิ์", "remark": "", "new": false}, {"name": "RewardGrantID", "type": "GUID", "om": "M", "desc": "ID ของ reward grant (ใช้กับ reward-grant/get, approve, reject)", "remark": "GUID", "new": false}, {"name": "UserID", "type": "GUID", "om": "M", "desc": "รหัสผู้ใช้งาน (GUID)", "remark": "GUID", "new": false}, {"name": "ExpireDate", "type": "string", "om": "O", "desc": "วันหมดอายุของรางวัล (null = ไม่มีวันหมดอายุ)", "remark": "", "new": false}, {"name": "ClaimDate", "type": "string", "om": "M", "desc": "วันเวลาที่ตัวแทน claim รางวัล (UTC)", "remark": "", "new": false}, {"name": "ClaimUser", "type": "string", "om": "M", "desc": "รหัสตัวแทนที่ claim", "remark": "", "new": false}, {"name": "GrantDate", "type": "string", "om": "M", "desc": "วันเวลาที่ได้รับสิทธิ์รางวัล (UTC)", "remark": "", "new": false}, {"name": "GrantUser", "type": "string", "om": "M", "desc": "ผู้/ระบบที่มอบสิทธิ์รางวัล", "remark": "", "new": false}, {"name": "RejectDate", "type": "DateTime", "om": "O", "desc": "วันที่ปฏิเสธรายการ", "remark": "รูปแบบ DateTime", "new": false}, {"name": "RejectUser", "type": "string", "om": "O", "desc": "ผู้ปฏิเสธรายการ", "remark": "", "new": false}, {"name": "ApproveDate", "type": "DateTime", "om": "O", "desc": "วันที่อนุมัติรายการ", "remark": "รูปแบบ DateTime", "new": false}, {"name": "ApproveUser", "type": "string", "om": "O", "desc": "ผู้อนุมัติรายการ", "remark": "", "new": false}, {"name": "GrantRemark", "type": "string", "om": "O", "desc": "GrantRemark", "remark": "", "new": false}, {"name": "GrantAmount", "type": "number", "om": "M", "desc": "จำนวนที่มอบสิทธิ์", "remark": "", "new": false}, {"name": "QuestPromptID", "type": "GUID", "om": "M", "desc": "QuestPromptID", "remark": "GUID", "new": false}, {"name": "PromptDate", "type": "string", "om": "M", "desc": "PromptDate", "remark": "", "new": false}, {"name": "QuestProgressID", "type": "GUID", "om": "M", "desc": "QuestProgressID", "remark": "GUID", "new": false}, {"name": "AgentType", "type": "string", "om": "M", "desc": "ประเภทตัวแทน", "remark": "", "new": false}, {"name": "AgentID", "type": "string", "om": "M", "desc": "รหัสตัวแทน", "remark": "", "new": false}, {"name": "ModelAgent", "type": "string", "om": "M", "desc": "รุ่น/ระดับของตัวแทน", "remark": "", "new": false}, {"name": "FirstName", "type": "string", "om": "M", "desc": "ชื่อ", "remark": "", "new": false}, {"name": "MidName", "type": "string", "om": "O", "desc": "MidName", "remark": "", "new": false}, {"name": "LastName", "type": "string", "om": "M", "desc": "นามสกุล", "remark": "", "new": false}]}], "request_json": "{\n  \"draw\": 1,\n  \"columns\": [\n    {\n      \"data\": \"Ind\",\n      \"name\": \"\",\n      \"searchable\": true,\n      \"orderable\": false,\n      \"search\": {\n        \"value\": \"\",\n        \"regex\": false\n      }\n    },\n    {\n      \"data\": \"ClaimDate\",\n      \"name\": \"\",\n      \"searchable\": true,\n      \"orderable\": true,\n      \"search\": {\n        \"value\": \"\",\n        \"regex\": false\n      }\n    },\n    {\n      \"data\": \"QuestName\",\n      \"name\": \"\",\n      \"searchable\": true,\n      \"orderable\": false,\n      \"search\": {\n        \"value\": \"\",\n        \"regex\": false\n      }\n    },\n    {\n      \"data\": \"FirstName\",\n      \"name\": \"\",\n      \"searchable\": true,\n      \"orderable\": false,\n      \"search\": {\n        \"value\": \"\",\n        \"regex\": false\n      }\n    },\n    {\n      \"data\": \"IsApprove\",\n      \"name\": \"\",\n      \"searchable\": true,\n      \"orderable\": false,\n      \"search\": {\n        \"value\": \"\",\n        \"regex\": false\n      }\n    },\n    {\n      \"data\": \"ApproveUser\",\n      \"name\": \"\",\n      \"searchable\": true,\n      \"orderable\": false,\n      \"search\": {\n        \"value\": \"\",\n        \"regex\": false\n      }\n    }\n  ],\n  \"order\": [\n    {\n      \"column\": 1,\n      \"dir\": \"desc\"\n    }\n  ],\n  \"start\": 0,\n  \"length\": 10,\n  \"search\": {\n    \"value\": \"\",\n    \"regex\": false\n  },\n  \"Filter\": [\n    {\n      \"field\": \"IsClaim\",\n      \"type\": \"BOOLEAN\",\n      \"value\": \"1\"\n    },\n    {\n      \"field\": \"IsApprove\",\n      \"type\": \"BOOLEAN\",\n      \"value\": \"0\"\n    },\n    {\n      \"field\": \"IsReject\",\n      \"type\": \"BOOLEAN\",\n      \"value\": \"0\"\n    }\n  ]\n}", "response_json": "{\n  \"status\": 200,\n  \"draw\": 1,\n  \"recordsTotal\": 1,\n  \"recordsFiltered\": 1,\n  \"data\": [\n    {\n      \"Ind\": 1,\n      \"ID\": \"00B963932DDA4CD885C4D24DA1F49DB5\",\n      \"Name\": \"สมาชิก Affiliate ฟรี\",\n      \"NameEn\": \"\",\n      \"Details\": \"\",\n      \"ImageUrl\": \"\",\n      \"LimitAmount\": 0.0,\n      \"Unit\": \"ปี\",\n      \"ChallengeID\": \"AF3E70C023C7461B92EA8BE3C739B9D8\",\n      \"ChallengeName\": \"ฟรีสมาชิก Affiliate 1 ปี\",\n      \"ChallengeNameEn\": \"\",\n      \"ChallengeCode\": \"C26001\",\n      \"ChallengeSeason\": \"\",\n      \"ChallengeStartDate\": \"2026-01-01T00:00:00Z\",\n      \"ChallengeEndDate\": \"2099-01-01T23:59:59Z\",\n      \"QuestID\": \"363E09AEADFD4F8C8E5685C68CA1B9F0\",\n      \"QuestName\": \"สมัครสมาชิก MGM / แจ้งงาน พ.ร.บ. / แจ้งงานประเภท จำนวนรวม 30 รายการ\",\n      \"QuestNameEn\": \"\",\n      \"QuestGroupType\": null,\n      \"QuestType\": \"AFFLILIATE_INFINITE\",\n      \"QuestDurationDay\": 0,\n      \"QuestMinValue\": 30.0,\n      \"QuestMaxValue\": 30.0,\n      \"QuestUnit\": \"รายการ\",\n      \"QuestSequence\": 1,\n      \"QuestIsRealtime\": 1,\n      \"QuestIsActive\": 1,\n      \"QuestStartDate\": \"\",\n      \"QuestEndDate\": \"\",\n      \"IsClaim\": true,\n      \"IsGrant\": true,\n      \"IsReject\": false,\n      \"IsDelivery\": false,\n      \"IsApprove\": false,\n      \"RewardMappingID\": \"6DE401389FA64CF2BF52CEC049112C8B\",\n      \"Amount\": 1.0,\n      \"RewardGrantID\": \"8870B6AF73274CE09DAD4DDEB0C8BE43\",\n      \"UserID\": \"00000000000000000000000000000000\",\n      \"ExpireDate\": null,\n      \"ClaimDate\": \"2026-04-27T16:26:34Z\",\n      \"ClaimUser\": \"AM00000000\",\n      \"GrantDate\": \"2026-04-24T16:00:42Z\",\n      \"GrantUser\": \"T0000000\",\n      \"RejectDate\": \"\",\n      \"RejectUser\": null,\n      \"ApproveDate\": \"\",\n      \"ApproveUser\": null,\n      \"GrantRemark\": \"\",\n      \"GrantAmount\": 1.0,\n      \"QuestPromptID\": \"F134A73A421048FFB24603470ED069F0\",\n      \"PromptDate\": \"2026-04-23T15:28:49Z\",\n      \"QuestProgressID\": \"1D30ED11E77A461880827E2E751CBF87\",\n      \"AgentType\": \"AM\",\n      \"AgentID\": \"00000000\",\n      \"ModelAgent\": \"1++\",\n      \"FirstName\": \"สมชาย\",\n      \"MidName\": \"\",\n      \"LastName\": \"ใจดี\"\n    }\n  ]\n}", "history": [{"no": 1, "date": "03/12/2026", "desc": "Create"}]};
+let activeTab = "request";
+
+function escapeHtml(s) {
+  return s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+}
+
+function copyName(name, el) {
+  navigator.clipboard.writeText(name);
+  el.className = 'ti ti-check copy-icon';
+  el.style.color = 'var(--color-text-success)';
+  setTimeout(function () {
+    el.className = 'ti ti-copy copy-icon';
+    el.style.color = 'var(--color-text-tertiary)';
+  }, 1000);
+}
+
+function render() {
+  const groups = SCHEMA[activeTab];
+  const jsonBody = SCHEMA[activeTab + '_json'];
+  const q = document.getElementById('search').value.trim().toLowerCase();
+
+  let html = '<details class="json-details"><summary>JSON Body</summary><pre>' + escapeHtml(jsonBody) + '</pre></details>';
+
+  html += '<div class="sw"><table class="tbl"><thead><tr>';
+  html += '<th style="width:200px">Parameter</th><th style="width:120px">Type</th><th style="width:44px;text-align:center">O/M</th><th>Description</th>';
+  html += '</tr></thead><tbody>';
+
+  groups.forEach(function (g) {
+    const fields = g.fields.filter(function (f) {
+      return !q || f.name.toLowerCase().includes(q);
+    });
+    if (fields.length === 0) return;
+
+    html += '<tr class="sec-row"><td colspan="4">' + g.group + '</td></tr>';
+    fields.forEach(function (f) {
+      const om = f.om === 'M' ? '<span class="badge bm">M</span>' : '<span class="badge bo">O</span>';
+      const small = f.remark ? '<small>' + f.remark + '</small>' : '';
+      const newBadge = f.new ? '<span class="badge bn">New</span>' : '';
+      html += '<tr>';
+      html += '<td class="td-name">' + f.name + '<i class="ti ti-copy copy-icon" onclick="copyName(\'' + f.name + '\', this)"></i>' + newBadge + '</td>';
+      html += '<td><span class="type-badge">' + f.type + '</span></td>';
+      html += '<td class="td-om">' + om + '</td>';
+      html += '<td class="td-desc">' + f.desc + small + '</td>';
+      html += '</tr>';
+    });
+  });
+
+  html += '</tbody></table></div>';
+  document.getElementById('content').innerHTML = html || '<p style="color:var(--color-text-tertiary)">No matching parameters</p>';
+}
+
+function setTab(tab) {
+  activeTab = tab;
+  document.querySelectorAll('.tab').forEach(function (el) {
+    el.classList.toggle('active', el.getAttribute('data-tab') === tab);
+  });
+  render();
+}
+
+render();
+</script>
+</body>
+</html>
