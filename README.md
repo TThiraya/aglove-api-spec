@@ -15,6 +15,10 @@
 - [POST /Challenge/quest/list](https://tthiraya.github.io/aglove-api-spec/API%20Spec/Challenge/quest-list.html)
 - [POST /Challenge/reward/claim](https://tthiraya.github.io/aglove-api-spec/API%20Spec/Challenge/reward-claim.html)
 
+## ChallengeBackEnd
+
+- [POST /ChallengeBackEnd/grid/reward-grant/list](https://tthiraya.github.io/aglove-api-spec/API%20Spec/ChallengeBackEnd/grid-reward-grant-list.html)
+
 ## Company
 
 - [POST /Company/active](https://tthiraya.github.io/aglove-api-spec/API%20Spec/Company/active.html)
